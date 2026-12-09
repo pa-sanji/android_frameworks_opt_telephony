@@ -3223,7 +3223,14 @@ public class GsmCdmaPhone extends Phone {
                 ar = (AsyncResult) msg.obj;
                 if (ar == null || ar.exception != null
                         || ar.result == null || !(ar.result instanceof Boolean)) {
-                    Rlog.e(LOG_TAG, "Failed to Retrieve N1 Mode", ar.exception);
+                    if (ar != null && ar.exception instanceof CommandException
+                            && ((CommandException) ar.exception).getCommandError()
+                                    == CommandException.Error.REQUEST_NOT_SUPPORTED) {
+                        logd("Failed to Retrieve N1 Mode: REQUEST_NOT_SUPPORTED");
+                    } else {
+                        Rlog.e(LOG_TAG, "Failed to Retrieve N1 Mode",
+                                ar != null ? ar.exception : null);
+                    }
                     if (ar != null && ar.userObj instanceof Message) {
                         // original requester's message is stashed in the userObj
                         final Message rsp = (Message) ar.userObj;
